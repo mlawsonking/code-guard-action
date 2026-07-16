@@ -1,0 +1,32 @@
+name: 'Code Guard'
+description: 'Deterministic security scan of a pull request diff — injection, SSRF, hardcoded secrets, weak crypto, unsafe deserialization, disabled TLS, XSS. No LLM.'
+author: 'mlawsonking'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  fail-on:
+    description: 'Fail the check when the worst verdict is at least this level: block, review, or never.'
+    required: false
+    default: 'block'
+  api:
+    description: 'Code Guard API base URL (override only if you self-host).'
+    required: false
+    default: 'https://code-guard-api.vercel.app'
+outputs:
+  verdict:
+    description: 'Worst verdict across changed files: pass, review, or block.'
+    value: ${{ steps.cg.outputs.verdict }}
+  findings:
+    description: 'Total number of findings across the PR.'
+    value: ${{ steps.cg.outputs.findings }}
+runs:
+  using: 'composite'
+  steps:
+    - id: cg
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        CODE_GUARD_API: ${{ inputs.api }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: node "${{ github.action_path }}/scan.mjs"

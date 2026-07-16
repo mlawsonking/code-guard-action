@@ -1,0 +1,11 @@
+name: selftest
+on:
+  push:
+  pull_request:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: smoke-test the scanner against the sample fixture
+        run: FAIL_ON=never node scan.mjs test/sample.diff
