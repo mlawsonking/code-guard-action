@@ -1,5 +1,5 @@
-name: 'Code Guard'
-description: 'Deterministic security scan of a pull request diff — injection, SSRF, hardcoded secrets, weak crypto, unsafe deserialization, disabled TLS, XSS. No LLM.'
+name: 'Code Guard PR Scanner'
+description: 'Deterministic security scan of PR diffs: injection, SSRF, secrets, weak crypto, unsafe deserialization, XSS. No LLM.'
 author: 'mlawsonking'
 branding:
   icon: 'shield'
