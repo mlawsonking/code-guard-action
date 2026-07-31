@@ -7,5 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: scanner test suite
+        run: node test/run.mjs
       - name: smoke-test the scanner against the sample fixture
         run: FAIL_ON=never node scan.mjs test/sample.diff

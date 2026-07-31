@@ -1,5 +1,5 @@
 name: 'Code Guard PR Scanner'
-description: 'Deterministic security scan of PR diffs: injection, SSRF, secrets, weak crypto, unsafe deserialization, XSS. No LLM.'
+description: 'Deterministic scan of PR diffs and added dependencies: injection, SSRF, secrets, weak crypto, XSS, typosquats, OSV. No LLM.'
 author: 'mlawsonking'
 branding:
   icon: 'shield'
@@ -9,8 +9,12 @@ inputs:
     description: 'Fail the check when the worst verdict is at least this level: block, review, or never.'
     required: false
     default: 'block'
+  check-packages:
+    description: 'Also check dependencies added to package.json, requirements.txt or pyproject.toml: name checks plus OSV advisories.'
+    required: false
+    default: 'true'
   api:
-    description: 'Code Guard API base URL (override only if you self-host).'
+    description: 'Only set this if you self-host. The rules run inside the job by default and contact no scanning service; setting this sends diffs to that URL instead.'
     required: false
     default: 'https://code-guard-api.vercel.app'
 outputs:
@@ -20,6 +24,12 @@ outputs:
   findings:
     description: 'Total number of findings across the PR.'
     value: ${{ steps.cg.outputs.findings }}
+  packages-checked:
+    description: 'How many added dependencies were checked.'
+    value: ${{ steps.cg.outputs.packages-checked }}
+  unscanned:
+    description: 'How many checks could not run. Anything above zero means the verdict is incomplete.'
+    value: ${{ steps.cg.outputs.unscanned }}
 runs:
   using: 'composite'
   steps:
@@ -29,4 +39,5 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         CODE_GUARD_API: ${{ inputs.api }}
         FAIL_ON: ${{ inputs.fail-on }}
+        CHECK_PACKAGES: ${{ inputs.check-packages }}
       run: node "${{ github.action_path }}/scan.mjs"
