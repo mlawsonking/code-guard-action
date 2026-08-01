@@ -31,6 +31,7 @@
 // not be caught here.
 
 const { Checks, stamp } = require('../lib/verdict');
+const { NAME_RULES_VERSION } = require('../lib/version');
 const cache = require('../lib/cache');
 
 const DATA = {
@@ -333,7 +334,7 @@ function inspect(name, ecosystem = 'npm', opts = {}) {
       : findings.map((f) => f.message).join(' '),
     list_generated: list.available ? list.generated : null,
     list_size: list.available ? list.size : 0,
-  }, { checks });
+  }, { checks, rulesVersion: NAME_RULES_VERSION });
   out.verdict = verdict;
   return out;
 }
